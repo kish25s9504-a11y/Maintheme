@@ -1,0 +1,136 @@
+ 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>하노이한국국제학교 매점</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+    .product { border: 1px solid #ccc; padding: 10px; text-align: center; background:#f9f9f9; border-radius:8px; cursor:pointer; }
+    .product img { width: 100%; height: auto; border-radius:6px; }
+    .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+    .modal-content { background:#fff; padding:20px; border-radius:8px; max-width: 90%; text-align:center; }
+    button { margin:5px; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; }
+    .yes { background:#4CAF50; color:white; }
+    .no { background:#f44336; color:white; }
+    .map { display: grid; grid-template-columns: repeat(2,1fr); gap:10px; }
+    .classroom { border:1px solid #666; padding:10px; border-radius:6px; background:#eee; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center; padding:10px;">하노이한국국제학교 매점</h2>
+  <div class="grid" id="productGrid"></div>
+
+  <!-- 상품 구매 확인 모달 -->
+  <div class="modal" id="productModal">
+    <div class="modal-content">
+      <p id="productQuestion"></p>
+      <button class="yes" onclick="goToMap()">예</button>
+      <button class="no" onclick="closeModal('productModal')">아니요</button>
+    </div>
+  </div>
+
+  <!-- 지도 모달 -->
+  <div class="modal" id="mapModal">
+    <div class="modal-content">
+      <h3>배달할 교실을 선택하세요</h3>
+      <div class="map" id="classroomGrid"></div>
+      <button class="no" onclick="closeModal('mapModal')">뒤로가기</button>
+    </div>
+  </div>
+
+  <!-- 교실 선택 확인 모달 -->
+  <div class="modal" id="classroomModal">
+    <div class="modal-content">
+      <p id="classroomQuestion"></p>
+      <button class="yes" onclick="confirmOrder()">예</button>
+      <button class="no" onclick="closeModal('classroomModal')">아니요</button>
+    </div>
+  </div>
+
+  <!-- 최종 주문 완료 모달 -->
+  <div class="modal" id="finalModal">
+    <div class="modal-content">
+      <h3>주문 완료!</h3>
+      <p id="finalText"></p>
+      <button class="yes" onclick="closeModal('finalModal')">확인</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { name: "라면", price: "₩3000", img: "https://via.placeholder.com/150" },
+      { name: "김밥", price: "₩2500", img: "https://via.placeholder.com/150" },
+      { name: "떡볶이", price: "₩3500", img: "https://via.placeholder.com/150" },
+      { name: "콜라", price: "₩1500", img: "https://via.placeholder.com/150" },
+      { name: "사이다", price: "₩1500", img: "https://via.placeholder.com/150" },
+      { name: "치킨", price: "₩5000", img: "https://via.placeholder.com/150" },
+      { name: "샌드위치", price: "₩4000", img: "https://via.placeholder.com/150" },
+      { name: "쿠키", price: "₩1000", img: "https://via.placeholder.com/150" },
+      { name: "핫도그", price: "₩2000", img: "https://via.placeholder.com/150" }
+    ];
+
+    const classrooms = ["1학년1반", "1학년2반", "2학년1반", "2학년2반", "3학년1반", "3학년2반"];
+
+    let selectedProduct = null;
+    let selectedClassroom = null;
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = "";
+      products.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `<img src="${p.img}" alt="${p.name}"><h4>${p.name}</h4><p>${p.price}</p>`;
+        div.onclick = () => openProductModal(i);
+        grid.appendChild(div);
+      });
+    }
+
+    function openProductModal(index) {
+      selectedProduct = products[index];
+      document.getElementById("productQuestion").innerText = `${selectedProduct.name}을(를) 구매하시겠습니까?`;
+      document.getElementById("productModal").style.display = "flex";
+    }
+
+    function goToMap() {
+      closeModal('productModal');
+      renderClassrooms();
+      document.getElementById("mapModal").style.display = "flex";
+    }
+
+    function renderClassrooms() {
+      const grid = document.getElementById("classroomGrid");
+      grid.innerHTML = "";
+      classrooms.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "classroom";
+        div.innerText = c;
+        div.onclick = () => openClassroomModal(c);
+        grid.appendChild(div);
+      });
+    }
+
+    function openClassroomModal(c) {
+      selectedClassroom = c;
+      document.getElementById("classroomQuestion").innerText = `${c}으로 배달시키겠습니까?`;
+      document.getElementById("classroomModal").style.display = "flex";
+    }
+
+    function confirmOrder() {
+      closeModal('classroomModal');
+      const eta = Math.floor(Math.random() * 20) + 5;
+      document.getElementById("finalText").innerText = `${selectedProduct.name}이(가) ${selectedClassroom}으로 배달됩니다. 예상 소요 시간: ${eta}분`;
+      document.getElementById("finalModal").style.display = "flex";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
